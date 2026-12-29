@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import PageLayout from '../../components/PageLayout';
 import { ACCOUNT_PATH } from '../auth/authPaths.js';
 import { reopenConsent } from '../consent/consent.js';
+import ContactEmail from './ContactEmail';
 import './privacy.css';
 
 const PAGE_TITLE = 'Polityka prywatności · PTT - Powerful Text Transformer';
@@ -63,7 +64,8 @@ export default function Privacy() {
 
         <h2>1. Kto odpowiada za Twoje dane</h2>
         <p>
-          Administratorem danych jest {OWNER}, autor strony. Kontakt w sprawach prywatności:{' '}
+          Administratorem danych jest {OWNER}, autor strony. Kontakt w sprawach prywatności: <ContactEmail /> (adres
+          pokazujemy po kliknięciu, żeby nie zbierały go automaty rozsyłające spam). Możesz też napisać przez{' '}
           <ExternalLink href={OWNER_CONTACT_URL}>profil autora na GitHubie</ExternalLink>.
         </p>
 
