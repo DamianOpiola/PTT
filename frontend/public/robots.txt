@@ -1,5 +1,0 @@
-# PTT - Powerful Text Transformer
-# Opis funkcji strony dla agentów AI i wyszukiwarek: /llms.txt (krótki) oraz /llms-full.txt (pełny).
-User-agent: *
-Allow: /
-Disallow: /api/

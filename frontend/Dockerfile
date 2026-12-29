@@ -13,6 +13,10 @@ RUN npm ci
 # Copy source code
 COPY . .
 
+# Public address of the site (e.g. https://ptt.example.com): makes llms.txt links absolute and adds a sitemap
+ARG SITE_URL=""
+ENV SITE_URL=$SITE_URL
+
 # Build the app
 RUN npm run build
 

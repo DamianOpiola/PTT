@@ -1,0 +1,6 @@
+# Add to the Caddyfile on the server, then reload Caddy. Caddy gets the HTTPS certificate itself
+# once the DNS record for the host points to this server.
+ptt.opiola.dev {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8090
+}

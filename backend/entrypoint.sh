@@ -3,6 +3,7 @@ set -e
 
 echo "Waiting for PostgreSQL..."
 python << END
+import os
 import sys
 import time
 import psycopg2
@@ -13,11 +14,11 @@ retry_count = 0
 while retry_count < max_retries:
     try:
         conn = psycopg2.connect(
-            dbname="ptt_db",
-            user="ptt_user",
-            password="ptt_password",
-            host="db",
-            port="5432"
+            dbname=os.environ.get("DB_NAME", "ptt_db"),
+            user=os.environ.get("DB_USER", "ptt_user"),
+            password=os.environ.get("DB_PASSWORD", "ptt_password"),
+            host=os.environ.get("DB_HOST", "db"),
+            port=os.environ.get("DB_PORT", "5432"),
         )
         conn.close()
         print("PostgreSQL is ready!")
