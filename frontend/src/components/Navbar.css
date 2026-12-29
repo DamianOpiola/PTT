@@ -132,3 +132,18 @@
     font-size: 0.8rem;
   }
 }
+
+/* A small dot next to "Nowości" until the newest release has been seen. */
+.navbar-link-news {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.navbar-news-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}

@@ -8,6 +8,7 @@ import Login from './features/auth/Login';
 import Register from './features/auth/Register';
 import Transform from './features/transform/Transform';
 import Help from './features/help/Help';
+import Changelog from './features/changelog/Changelog';
 import History from './features/history/History';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -63,6 +64,7 @@ function AppRoutes() {
         />
         {/* Help page is public - no login required */}
         <Route path="/help" element={<Help />} />
+        <Route path="/nowosci" element={<Changelog />} />
         {/* History requires authentication */}
         <Route
           path="/history"

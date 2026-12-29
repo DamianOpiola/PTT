@@ -1,14 +1,16 @@
 /**
  * Navigation Bar Component
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../services/authContext';
+import { hasUnseenRelease, subscribeToSeenRelease } from '../features/changelog/seenRelease.js';
 import './Navbar.css';
 
 export default function Navbar() {
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
+  const hasNews = useSyncExternalStore(subscribeToSeenRelease, hasUnseenRelease);
 
   const handleLogout = () => {
     logout();
@@ -56,6 +58,10 @@ export default function Navbar() {
             {isDark ? '☀' : '☾'}
           </button>
           <Link to="/help" className="navbar-link">Pomoc</Link>
+          <Link to="/nowosci" className="navbar-link navbar-link-news">
+            Nowości
+            {hasNews && <span className="navbar-news-dot" title="Jest coś nowego" aria-label="jest coś nowego" />}
+          </Link>
           {isAuthenticated ? (
             <>
               <Link to="/" className="navbar-link">
