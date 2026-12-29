@@ -12,7 +12,7 @@ import './privacy.css';
 const PAGE_TITLE = 'Polityka prywatności · PTT - Powerful Text Transformer';
 const UPDATED = '29 grudnia 2026';
 const OWNER = 'Damian Opioła';
-const OWNER_CONTACT_URL = 'https://github.com/DamianOpi-pl';
+const OWNER_CONTACT_URL = 'https://github.com/DamianOpiola';
 
 const BROWSER_STORAGE = [
   ['Motyw i wysoki kontrast', 'żeby strona wyglądała tak, jak ją ustawisz'],

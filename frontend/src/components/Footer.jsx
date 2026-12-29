@@ -13,7 +13,7 @@ export default function Footer() {
         <p className="footer-text">
           Autor:{' '}
           <a
-            href="https://github.com/DamianOpi-pl"
+            href="https://github.com/DamianOpiola"
             target="_blank"
             rel="noopener noreferrer"
             className="footer-link"
