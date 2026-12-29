@@ -4,7 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "llms": "node scripts/generate-llms.mjs",
+    "predev": "npm run llms",
     "dev": "vite",
+    "prebuild": "npm run llms",
     "build": "vite build",
     "lint": "eslint .",
     "test": "node --test src/",

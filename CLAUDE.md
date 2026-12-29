@@ -94,3 +94,7 @@ Docker uses `backend/.env.docker` automatically via `docker-compose.yml`.
 ## Changelog page
 
 `frontend/src/features/changelog/changelogData.js` holds the user-facing changelog shown at `/nowosci` (Polish, newest first, written for non-technical users). When a change is visible to users, add an entry there; a new release `id` makes the dot next to "Nowości" in the navbar reappear.
+
+## Description for AI agents and scrapers
+
+`/llms.txt` (overview) and `/llms-full.txt` (options and a worked example per tool) are generated from the tool registry and the changelog by `frontend/scripts/generate-llms.mjs` (text built in `engine/llmsText.js`). They are regenerated before `npm run dev` and `npm run build` and are not committed. `index.html` links to them and carries a `<noscript>` summary; `public/robots.txt` points to them. New tools appear there automatically; edit `llmsText.js` only for the general facts about the site.

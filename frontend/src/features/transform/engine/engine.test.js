@@ -565,3 +565,16 @@ test('the changelog only links to tools that exist', async () => {
     if (item.tool) assert.ok(OPERATIONS.some((op) => op.name === item.tool), `no such tool: ${item.tool}`);
   }
 });
+
+test('the description for AI agents covers every tool', async () => {
+  const { buildLlmsTxt, buildLlmsFullTxt } = await import('./llmsText.js');
+  const short = buildLlmsTxt();
+  const full = buildLlmsFullTxt();
+  for (const operation of OPERATIONS) {
+    assert.ok(short.includes(`(/?tool=${operation.name})`), `llms.txt misses ${operation.name}`);
+    assert.ok(full.includes(`### ${operation.label}`), `llms-full.txt misses ${operation.name}`);
+  }
+  assert.match(short, /^# PTT/);
+  assert.match(full, /Przykład — po:\n\n {4}jabłko\n {4}banan\n {4}wiśnia/);
+  assert.ok(short.length < full.length);
+});
