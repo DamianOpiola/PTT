@@ -25,7 +25,12 @@ export default function Login() {
       await login(username, password);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.detail || 'Logowanie nie powiodło się. Sprawdź nazwę użytkownika i hasło.');
+      const badCredentials = err.response?.status === 401;
+      setError(
+        badCredentials
+          ? 'Logowanie nie powiodło się. Sprawdź nazwę użytkownika i hasło.'
+          : err.response?.data?.detail || 'Logowanie nie powiodło się. Spróbuj ponownie za chwilę.'
+      );
     } finally {
       setLoading(false);
     }

@@ -72,6 +72,62 @@ function removeBlocks(text, [open, close]) {
   return kept.join('');
 }
 
+// Stand-ins for a line break and a space inside <pre>, where the layout is the content.
+const PRE_NEWLINE = '\uE000';
+const PRE_SPACE = '\uE001';
+const PRE_EDGE = '\uE002';
+const PRE_EDGE_RE = /\n*\uE002\n*/g;
+const PRE_OPEN = '<pre';
+const PRE_CLOSE = '</pre>';
+
+/** Shield the inside of every <pre> block, so its line breaks and indentation survive the clean-up. */
+function protectPreBlocks(text) {
+  const lower = text.toLowerCase();
+  if (lower.length !== text.length) return text;
+  const parts = [];
+  let position = 0;
+  let start = lower.indexOf(PRE_OPEN, position);
+  while (start !== -1) {
+    const bodyStart = lower.indexOf('>', start) + 1;
+    const end = lower.indexOf(PRE_CLOSE, start);
+    if (bodyStart === 0 || end === -1 || bodyStart > end) break;
+    const body = text
+      .slice(bodyStart, end)
+      .replace(/^\n/, '')
+      .replace(/\n/g, PRE_NEWLINE)
+      .replace(/[ \t]/g, PRE_SPACE);
+    parts.push(text.slice(position, start), PRE_EDGE, body, PRE_EDGE);
+    position = end + PRE_CLOSE.length;
+    start = lower.indexOf(PRE_OPEN, position);
+  }
+  parts.push(text.slice(position));
+  return parts.join('');
+}
+
+function restorePreBlocks(text) {
+  return text.replace(PRE_EDGE_RE, '\n').replaceAll(PRE_NEWLINE, '\n').replaceAll(PRE_SPACE, ' ').replace(/^\n+|\n+$/g, '');
+}
+
+const KNOWN_TAGS = new Set(
+  ('a abbr address article aside audio b blockquote body br button caption center cite code col colgroup dd del ' +
+    'details div dl dt em fieldset figcaption figure font footer form h1 h2 h3 h4 h5 h6 head header hr html i ' +
+    'iframe img input ins label legend li link main mark meta nav ol optgroup option p picture pre q s section ' +
+    'select small source span strike strong sub summary sup svg table tbody td textarea tfoot th thead time tr ' +
+    'tt u ul video').split(' ')
+);
+const TAG_NAME_RE = /^<\/?([a-zA-Z][\w:-]*)/;
+const CLOSING_TAG_RE = /<\/([a-zA-Z][\w:-]*)\s*>/g;
+
+/**
+ * "x <y and z> w" is ordinary text, not a tag. Something in angle brackets counts as a tag when it is
+ * a known HTML element, is closed somewhere in the text, or is written like one (attributes, <my-tag>).
+ */
+function isRealTag(tag, closedNames) {
+  const name = TAG_NAME_RE.exec(tag)?.[1].toLowerCase();
+  if (!name) return true; // <!DOCTYPE …>, <?xml …?>
+  return KNOWN_TAGS.has(name) || closedNames.has(name) || /[-:]/.test(name) || tag.includes('=') || tag.endsWith('/>');
+}
+
 function decodeEntity(match, body) {
   if (body[0] !== '#') {
     return ENTITIES[body] ?? NAMED_ENTITIES[body.toLowerCase()] ?? match;
@@ -91,12 +147,13 @@ export const stripHtml = {
   parameters: [],
   example: { input: '<p>Witaj <b>świecie</b> &amp; przyjaciele!</p><ul><li>jeden</li><li>dwa</li></ul>' },
   run: (text) => {
-    const visible = HIDDEN_BLOCKS.reduce(removeBlocks, text.replace(/\r\n?/g, '\n'));
+    const visible = protectPreBlocks(HIDDEN_BLOCKS.reduce(removeBlocks, text.replace(/\r\n?/g, '\n')));
     const flowed = PAGE_MARKUP_RE.test(visible) ? visible.replace(WHITESPACE_RE, ' ') : visible;
-    return flowed
+    const closedNames = new Set(Array.from(flowed.matchAll(CLOSING_TAG_RE), (match) => match[1].toLowerCase()));
+    const cleaned = flowed
       .replace(LINE_BREAK_TAGS_RE, '\n')
       .replace(CELL_END_RE, '\t')
-      .replace(TAG_RE, '')
+      .replace(TAG_RE, (tag) => (isRealTag(tag, closedNames) ? '' : tag))
       .replace(ENTITY_RE, decodeEntity)
       .split('\n')
       .map((line) => line.replace(SPACES_RE, ' ').replace(AROUND_TAB_RE, '\t').trim())
@@ -104,5 +161,6 @@ export const stripHtml = {
       .join('\n')
       .replace(MANY_NEWLINES_RE, '\n\n')
       .trim();
+    return restorePreBlocks(cleaned);
   },
 };

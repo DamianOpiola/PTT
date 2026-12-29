@@ -133,7 +133,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.0/topics/i18n/
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "pl"
 
 TIME_ZONE = "UTC"
 
@@ -170,6 +170,9 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'transform': os.getenv('TRANSFORM_THROTTLE_RATE', '60/min'),
     },
+    # How many proxies sit in front of Django (nginx = 1, nginx behind Cloudflare = 2), so the
+    # throttle counts real visitors instead of treating everyone as the proxy. Unset: DRF's default.
+    'NUM_PROXIES': int(os.environ['NUM_PROXIES']) if os.getenv('NUM_PROXIES', '').isdigit() else None,
 }
 
 from datetime import timedelta

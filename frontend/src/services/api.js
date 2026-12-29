@@ -107,10 +107,17 @@ export const transformAPI = {
 };
 
 // History API
+const HISTORY_MAX_PAGES = 25;
 export const historyAPI = {
+  /** The list endpoint is paginated ({ results, next }); collect the pages into one array. */
   getAll: async () => {
-    const response = await api.get('/history/');
-    return response.data;
+    const collect = async (page, items) => {
+      const { data } = await api.get('/history/', { params: { page } });
+      if (Array.isArray(data)) return data;
+      const all = [...items, ...(data.results ?? [])];
+      return data.next && page < HISTORY_MAX_PAGES ? collect(page + 1, all) : all;
+    };
+    return collect(1, []);
   },
 
   getOne: async (id) => {

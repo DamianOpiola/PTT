@@ -7,6 +7,17 @@ import { useAuth } from '../../services/authContext';
 import PageLayout from '../../components/PageLayout';
 import './auth.css';
 
+const FIELD_LABELS = {
+  username: 'Nazwa użytkownika',
+  email: 'E-mail',
+  password: 'Hasło',
+  password2: 'Powtórz hasło',
+  first_name: 'Imię',
+  last_name: 'Nazwisko',
+  detail: 'Błąd',
+  non_field_errors: 'Błąd',
+};
+
 export default function Register() {
   const [formData, setFormData] = useState({
     username: '',
@@ -48,7 +59,7 @@ export default function Register() {
       if (errorData) {
         // Format error messages from backend
         const messages = Object.entries(errorData)
-          .map(([field, errors]) => `${field}: ${Array.isArray(errors) ? errors.join(', ') : errors}`)
+          .map(([field, errors]) => `${FIELD_LABELS[field] ?? field}: ${Array.isArray(errors) ? errors.join(' ') : errors}`)
           .join('\n');
         setError(messages);
       } else {

@@ -33,12 +33,19 @@ const DETECT_SAMPLE_LINES = 50;
 const MIN_SHARE_OF_LINES = 0.5;
 const MIN_SHARE_FOR_COMMA = 0.9;
 const MIN_WIDE_COLUMNS = 3;
+// A comma also sits in ordinary sentences: half of a list having two commas does not make a table.
+const MIN_SHARE_FOR_WIDE_COMMA = 0.75;
 
 /**
  * Work out the separator from the first rows: it has to split (nearly) every row, and a separator
  * that gives every row the same number of cells wins. A list such as "12,5 / 8 / 3,10" has no
  * separator at all, so it is not mistaken for a two-column table.
  */
+function minShare(candidate) {
+  if (candidate.delimiter !== ',') return MIN_SHARE_OF_LINES;
+  return candidate.wideTable ? MIN_SHARE_FOR_WIDE_COMMA : MIN_SHARE_FOR_COMMA;
+}
+
 export function detectDelimiter(lines) {
   const sample = lines.filter((line) => line.trim() !== '').slice(0, DETECT_SAMPLE_LINES);
   const candidates = AUTO_CANDIDATES.map((delimiter) => {
@@ -53,8 +60,7 @@ export function detectDelimiter(lines) {
     };
   }).filter(
     (candidate) =>
-      candidate.share >=
-      (candidate.delimiter === ',' && !candidate.wideTable ? MIN_SHARE_FOR_COMMA : MIN_SHARE_OF_LINES)
+      candidate.share >= minShare(candidate)
   );
   const best = [...candidates].sort(
     (x, y) => Number(y.regular) - Number(x.regular) || y.columns - x.columns
@@ -156,9 +162,22 @@ function parseSingleColumn(spec) {
 const NUMBER_DECORATION_RE = /[\s\u00A0\u202F$€£%]|zł|pln|eur|usd|gbp/gi;
 const PLAIN_NUMBER_RE = /^[+-]?[\d.,]*\d[\d.,]*$/;
 const OTHER_MARK = { ',': '.', '.': ',' };
+const SYMBOL_DECORATION_RE = /[$€£%]|zł|pln|eur|usd|gbp/gi;
+const ANY_SPACE_RE = /[\s\u00A0\u202F]+/g;
+// Spaces inside a number group thousands: "1 234 567,89". Anything else ("22 123 45 67") is not one number.
+const SPACE_GROUPED_RE = /^[+-]? ?\d{1,3}(?: \d{3})+(?:[.,]\d+)?$/;
+const INTERNATIONAL_PHONE_RE = /^\+\d{9,}$/;
+
+/** "+48 600 123 456" and "22 123 45 67" are phone numbers: digits, but nothing to add up or compare. */
+function looksLikePhone(cell) {
+  const bare = cell.replace(SYMBOL_DECORATION_RE, '').replace(ANY_SPACE_RE, ' ').trim();
+  if (INTERNATIONAL_PHONE_RE.test(bare.replaceAll(' ', ''))) return true;
+  return /\d \d/.test(bare) && !SPACE_GROUPED_RE.test(bare);
+}
 
 /** The digits and marks of a cell, or '' when the cell is not a number ("ORD-123", "ann2@x.pl", "1e5"). */
 function compactNumber(cell) {
+  if (looksLikePhone(cell)) return '';
   const compact = cell.replace(NUMBER_DECORATION_RE, '');
   return PLAIN_NUMBER_RE.test(compact) ? compact.replace(/^\+/, '') : '';
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { OPERATIONS, groupOperations, missingRequired, runExample, runOperation } from './registry.js';
 import { countStats, decodeEscapes, joinLines, splitLines } from './textUtils.js';
 import { sortLines } from './ops/lines.js';
-import { parseColumnSpec, parseRow } from './ops/data.js';
+import { detectDelimiter, parseColumnSpec, parseRow } from './ops/data.js';
 
 const run = runOperation;
 
@@ -468,7 +468,6 @@ test('links inside Polish quotation marks are extracted cleanly', () => {
 });
 
 test('a plain column of values is not mistaken for a table', async () => {
-  const { detectDelimiter } = await import('./ops/data.js');
   assert.throws(() => detectDelimiter(['12,5', '8', '1 234,00']), /oddzielone/);
   assert.equal(detectDelimiter(['name,note', 'Anna,"likes tea, coffee"', 'Jan,x']), ',');
   assert.equal(detectDelimiter(['a;b,c', 'd;e', 'f;g,h,i']), ';');
@@ -490,7 +489,6 @@ test('a first row that is a number is data, not a header', () => {
 });
 
 test('fourth review: title lines and numeric headers', async () => {
-  const { detectDelimiter } = await import('./ops/data.js');
   assert.equal(detectDelimiter(['Report', 'a,b,c', '1,2,3', '4,5,6']), ',');
   assert.equal(detectDelimiter(['a,b,c', '1,2,3', '4,5,6', 'Total']), ',');
   assert.throws(() => detectDelimiter(['12,5', '8', '3,10', '7']), /oddzielone/);
@@ -529,4 +527,41 @@ test('filter by column: the typed value does not change how the column is read',
 test('options saved under their old English names still work', () => {
   assert.equal(runOperation('keep_lines', 'a\nb\nc', { mode: 'Keep the last lines', count: '1' }), 'c');
   assert.equal(runOperation('extract_matches', 'a 12 b', { what: 'Numbers' }), '12');
+});
+
+test('remove html keeps the layout of <pre> blocks', () => {
+  const html = '<p>Kod:</p><pre>if (a) {\n    b();\n\n}</pre><p>koniec</p>';
+  assert.equal(run('strip_html', html), 'Kod:\nif (a) {\n    b();\n\n}\nkoniec');
+  assertFast(() => run('strip_html', '<pre>'.repeat(200000)), 1000, 'unclosed pre');
+});
+
+test('remove html leaves ordinary text in angle brackets alone', () => {
+  assert.equal(run('strip_html', 'gdy x <y oraz z> w'), 'gdy x <y oraz z> w');
+  assert.equal(run('strip_html', 'wpisz <imię> i <nazwisko>'), 'wpisz <imię> i <nazwisko>');
+  assert.equal(run('strip_html', '<item>jeden</item><my-tag>dwa</my-tag>'), 'jedendwa');
+  assert.equal(run('strip_html', '<b>tak</b> <img src="a>b.png"> <br/>nie'), 'tak\nnie');
+});
+
+test('phone numbers are not numbers', () => {
+  const table = 'kto;telefon;kwota\nAnna;+48 600 123 456;10\nJan;22 123 45 67;1 234,50';
+  assert.throws(() => run('column_totals', table, { column: '2' }), /nie ma liczb/);
+  assert.match(run('column_totals', table, { column: '3' }), /Suma: 1244\.5/);
+  assert.match(run('column_totals', '1 234 567\n2 000', { has_header: false }), /Suma: 1236567/);
+});
+
+test('a list where some lines hold two commas is not a table', () => {
+  const list = ['Anna', 'Jan, Ola, Ewa', 'Piotr', 'raz, dwa, trzy', 'Zofia', 'x, y, z'];
+  assert.throws(() => detectDelimiter(list), /oddzielone/);
+  assert.equal(detectDelimiter(['Raport', 'a,b,c', 'd,e,f', 'g,h,i']), ',');
+});
+
+test('the changelog only links to tools that exist', async () => {
+  const { RELEASES, KINDS, LATEST_RELEASE_ID } = await import('../../changelog/changelogData.js');
+  assert.equal(LATEST_RELEASE_ID, RELEASES[0].id);
+  const dates = RELEASES.map((release) => release.date);
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  for (const item of RELEASES.flatMap((release) => release.items)) {
+    assert.ok(KINDS[item.kind], `unknown kind in "${item.title}"`);
+    if (item.tool) assert.ok(OPERATIONS.some((op) => op.name === item.tool), `no such tool: ${item.tool}`);
+  }
 });
