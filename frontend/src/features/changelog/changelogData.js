@@ -28,6 +28,13 @@ export const RELEASES = Object.freeze([
         text: 'Przycisk z półkolem w menu włącza czysto czarno-biały wygląd z wyraźnymi obramowaniami — w jasnej i ciemnej wersji. Strona włączy go też sama, jeśli taki tryb jest ustawiony w systemie.',
       },
       {
+        kind: 'new',
+        title: 'Polityka prywatności i pytanie o pliki cookie',
+        text: 'Przy pierwszej wizycie strona pyta o zgodę na reklamowe pliki cookie — odmowa jest tak samo łatwa jak zgoda, a decyzję można zmienić w stopce. Polityka opisuje prostym językiem, co i gdzie jest zapisywane.',
+        to: '/polityka-prywatnosci',
+        linkLabel: 'Przeczytaj politykę',
+      },
+      {
         kind: 'better',
         title: 'Ikony przy narzędziach i przyciskach',
         text: 'Każde narzędzie i każda grupa ma swoją ikonę, więc łatwiej trafić wzrokiem na to, czego się szuka.',

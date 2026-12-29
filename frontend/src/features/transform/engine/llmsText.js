@@ -39,16 +39,17 @@ const PAGES = [
   ['/', 'Narzędzia — główna strona'],
   ['/help', 'Pomoc — wszystkie narzędzia z przykładem „przed” i „po”'],
   ['/nowosci', 'Nowości — co się zmieniło'],
+  ['/polityka-prywatnosci', 'Polityka prywatności'],
   ['/llms-full.txt', 'Pełny opis dla agentów: opcje i przykład każdego narzędzia'],
 ];
 
 const bullets = (items) => items.map((item) => `- ${item}`);
-const toolPath = (operation) => `/?tool=${operation.name}`;
+const toolPath = (operation, siteUrl) => `${siteUrl}/?tool=${operation.name}`;
 
-function header() {
+function header(siteUrl) {
   return [`# ${SITE_NAME}`, '', ...SUMMARY, '', '## Najważniejsze fakty', '', ...bullets(FACTS), '',
     '## Wskazówki dla agentów AI', '', ...bullets(FOR_AGENTS), '',
-    '## Strony', '', ...PAGES.map(([path, text]) => `- [${text}](${path})`), ''];
+    '## Strony', '', ...PAGES.map(([path, text]) => `- [${text}](${siteUrl}${path})`), ''];
 }
 
 function recentChanges() {
@@ -68,7 +69,7 @@ function describeOption(param) {
   return `${param.description}${required}${choices}`;
 }
 
-function toolDetails(operation) {
+function toolDetails(operation, siteUrl) {
   const example = runExample(operation);
   const usedOptions = Object.entries(example.params).map(([name, value]) => {
     const label = operation.parameters.find((param) => param.name === name)?.description ?? name;
@@ -77,7 +78,7 @@ function toolDetails(operation) {
   return [
     `### ${operation.label}`, '',
     operation.description, '',
-    `- Adres: ${toolPath(operation)}`,
+    `- Adres: ${toolPath(operation, siteUrl)}`,
     `- Nazwa techniczna: ${operation.name}`,
     ...(operation.parameters.length > 0 ? ['- Opcje:', ...operation.parameters.map((param) => `  - ${describeOption(param)}`)] : []),
     '', 'Przykład — przed:', '', ...indented(example.input), '',
@@ -86,19 +87,41 @@ function toolDetails(operation) {
   ];
 }
 
-/** Short overview: what the site is and one line per tool. */
-export function buildLlmsTxt() {
+/**
+ * Short overview: what the site is and one line per tool.
+ * `siteUrl` (e.g. "https://example.com", no trailing slash) makes the links absolute.
+ */
+export function buildLlmsTxt(siteUrl = '') {
   const tools = groupOperations().flatMap(({ category, operations }) => [
     `## Narzędzia: ${category}`, '',
-    ...operations.map((operation) => `- [${operation.label}](${toolPath(operation)}): ${operation.description}`), '',
+    ...operations.map((operation) => `- [${operation.label}](${toolPath(operation, siteUrl)}): ${operation.description}`), '',
   ]);
-  return [...header(), ...tools, '## Ostatnie zmiany', '', ...recentChanges()].join('\n');
+  return [...header(siteUrl), ...tools, '## Ostatnie zmiany', '', ...recentChanges()].join('\n');
 }
 
 /** Everything: options and a worked example for every tool. */
-export function buildLlmsFullTxt() {
+export function buildLlmsFullTxt(siteUrl = '') {
   const tools = groupOperations().flatMap(({ category, operations }) => [
-    `## Narzędzia: ${category}`, '', ...operations.flatMap(toolDetails),
+    `## Narzędzia: ${category}`, '', ...operations.flatMap((operation) => toolDetails(operation, siteUrl)),
   ]);
-  return [...header(), ...tools, '## Ostatnie zmiany', '', ...recentChanges()].join('\n');
+  return [...header(siteUrl), ...tools, '## Ostatnie zmiany', '', ...recentChanges()].join('\n');
+}
+
+const SITE_PAGES = ['/', '/help', '/nowosci', '/polityka-prywatnosci'];
+
+/** sitemap.xml: the pages and every tool's own address. Needs the public address of the site. */
+export function buildSitemap(siteUrl) {
+  const paths = [...SITE_PAGES, ...OPERATIONS.map((operation) => toolPath(operation, ''))];
+  const urls = paths.map((path) => `  <url><loc>${siteUrl}${path.replace(/&/g, '&amp;')}</loc></url>`);
+  return ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls, '</urlset>', ''].join('\n');
+}
+
+export function buildRobotsTxt(siteUrl = '') {
+  return [
+    `# ${SITE_NAME}`,
+    '# Opis funkcji strony dla agentów AI i wyszukiwarek: /llms.txt (krótki) oraz /llms-full.txt (pełny).',
+    'User-agent: *', 'Allow: /', 'Disallow: /api/',
+    ...(siteUrl ? ['', `Sitemap: ${siteUrl}/sitemap.xml`] : []), '',
+  ].join('\n');
 }

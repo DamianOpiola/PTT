@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../services/authContext';
 import PageLayout from '../../components/PageLayout';
+import { PRIVACY_PATH } from '../privacy/privacyPath.js';
 import './auth.css';
 
 const FIELD_LABELS = {
@@ -161,6 +162,9 @@ export default function Register() {
           <button type="submit" className="btn-primary" disabled={loading}>
             {loading ? 'Zakładanie konta…' : 'Załóż konto'}
           </button>
+          <p className="auth-consent-note">
+            Zakładając konto, przyjmujesz do wiadomości <Link to={PRIVACY_PATH}>politykę prywatności</Link>.
+          </p>
         </form>
 
         <p className="auth-footer">

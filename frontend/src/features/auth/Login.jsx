@@ -4,8 +4,15 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../services/authContext';
+import Icon from '../../components/Icon';
 import PageLayout from '../../components/PageLayout';
 import './auth.css';
+
+const ACCOUNT_BENEFITS = [
+  ['floppy-disk', 'Zapisuj wyniki', 'Jednym kliknięciem odkładasz tekst i wynik do swojej historii.'],
+  ['rotate-right', 'Wracaj do dawnej pracy', 'Otwierasz zapisany tekst w tym samym narzędziu, z tymi samymi opcjami.'],
+  ['laptop', 'Na każdym urządzeniu', 'Historia jest na koncie, więc masz ją w pracy, w domu i w telefonie.'],
+];
 
 export default function Login() {
   const [username, setUsername] = useState('');
@@ -78,6 +85,24 @@ export default function Login() {
         <p className="auth-footer">
           Nie masz konta? <Link to="/register">Załóż je tutaj</Link>
         </p>
+
+        <section className="auth-benefits" aria-labelledby="auth-benefits-title">
+          <h2 id="auth-benefits-title">Co daje konto?</h2>
+          <ul>
+            {ACCOUNT_BENEFITS.map(([icon, title, text]) => (
+              <li key={title}>
+                <Icon name={icon} />
+                <div>
+                  <strong>{title}</strong>
+                  <span>{text}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="auth-benefits-note">
+            Konto jest darmowe i nieobowiązkowe — wszystkie narzędzia działają bez logowania.
+          </p>
+        </section>
       </div>
     </div>
     </PageLayout>

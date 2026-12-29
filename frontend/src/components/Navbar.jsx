@@ -103,10 +103,6 @@ export default function Navbar() {
                 <Icon name="right-to-bracket" />
                 Zaloguj
               </Link>
-              <Link to="/register" className="navbar-link">
-                <Icon name="user-plus" />
-                Załóż konto
-              </Link>
             </>
           )}
         </div>

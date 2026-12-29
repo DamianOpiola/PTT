@@ -9,6 +9,9 @@ import Register from './features/auth/Register';
 import Transform from './features/transform/Transform';
 import Help from './features/help/Help';
 import Changelog from './features/changelog/Changelog';
+import CookieBanner from './features/consent/CookieBanner';
+import Privacy from './features/privacy/Privacy';
+import { PRIVACY_PATH } from './features/privacy/privacyPath.js';
 import History from './features/history/History';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -66,6 +69,7 @@ function AppRoutes() {
         {/* Help page is public - no login required */}
         <Route path="/help" element={<Help />} />
         <Route path="/nowosci" element={<Changelog />} />
+        <Route path={PRIVACY_PATH} element={<Privacy />} />
         {/* History requires authentication */}
         <Route
           path="/history"
@@ -77,6 +81,7 @@ function AppRoutes() {
         />
       </Routes>
       <Footer />
+      <CookieBanner />
     </BrowserRouter>
   );
 }

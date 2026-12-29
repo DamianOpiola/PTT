@@ -588,3 +588,10 @@ test('every tool and every group has an icon', async () => {
     assert.ok(CATEGORY_ICONS[category], `no icon for group ${category}`);
   }
 });
+
+test('the privacy policy has one address everywhere', async () => {
+  const { PRIVACY_PATH } = await import('../../privacy/privacyPath.js');
+  const { buildLlmsTxt, buildSitemap } = await import('./llmsText.js');
+  assert.ok(buildLlmsTxt('https://x.test').includes(`https://x.test${PRIVACY_PATH}`));
+  assert.ok(buildSitemap('https://x.test').includes(`<loc>https://x.test${PRIVACY_PATH}</loc>`));
+});

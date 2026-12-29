@@ -1,0 +1,107 @@
+/* ── Cookie question ─────────────────────────────────────── */
+.consent-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal) + 1);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.consent-dialog {
+  width: 100%;
+  max-width: 620px;
+  max-height: calc(100vh - var(--space-8));
+  overflow-y: auto;
+  margin-bottom: var(--space-8);
+  padding: var(--space-8);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+  box-shadow: var(--shadow-lg);
+}
+
+.consent-title {
+  margin: 0 0 var(--space-4);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.consent-title .icon {
+  color: var(--accent);
+}
+
+.consent-text {
+  margin: 0 0 var(--space-3);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.consent-text strong {
+  color: var(--text-primary);
+}
+
+.consent-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 var(--space-4);
+}
+
+/* Both answers look the same size and weight on purpose: neither is the "hidden" one. */
+.consent-button {
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.consent-button:hover {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.consent-button:active {
+  transform: scale(0.98);
+}
+
+.consent-button-accept {
+  background: var(--accent);
+  color: var(--bg-secondary);
+}
+
+.consent-button-accept:hover {
+  background: var(--accent-hover);
+}
+
+.consent-more {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.consent-more a {
+  color: var(--accent);
+}
+
+@media (max-width: 520px) {
+  .consent-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .consent-dialog {
+    padding: var(--space-6);
+    margin-bottom: 0;
+  }
+}
