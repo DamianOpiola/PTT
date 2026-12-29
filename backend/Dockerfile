@@ -23,13 +23,17 @@ RUN pip install -r requirements.txt
 
 # Copy entrypoint script first
 COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+RUN chmod 755 /entrypoint.sh
 
 # Copy project
 COPY . /app/
 
 # Collect static files
 RUN python manage.py collectstatic --noinput || true
+
+# Run as an unprivileged user
+RUN useradd --system --uid 10001 --no-create-home app && chown -R app /app
+USER app
 
 ENTRYPOINT ["/entrypoint.sh"]
 

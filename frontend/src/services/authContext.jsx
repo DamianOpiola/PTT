@@ -47,6 +47,12 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (refreshToken) {
+      // The browser forgets the tokens either way; if the server cannot be reached, the token
+      // simply expires on its own, so there is nothing useful to show the user here.
+      authAPI.logout(refreshToken).catch(() => {});
+    }
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     setUser(null);

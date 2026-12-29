@@ -8,6 +8,8 @@ import PageLayout from '../../components/PageLayout';
 import { PRIVACY_PATH } from '../privacy/privacyPath.js';
 import './auth.css';
 
+const HTTP_TOO_MANY_REQUESTS = 429;
+
 const FIELD_LABELS = {
   username: 'Nazwa użytkownika',
   email: 'E-mail',
@@ -57,7 +59,9 @@ export default function Register() {
       navigate('/');
     } catch (err) {
       const errorData = err.response?.data;
-      if (errorData) {
+      if (err.response?.status === HTTP_TOO_MANY_REQUESTS) {
+        setError('Za dużo prób z tego adresu. Spróbuj ponownie za godzinę.');
+      } else if (errorData) {
         // Format error messages from backend
         const messages = Object.entries(errorData)
           .map(([field, errors]) => `${FIELD_LABELS[field] ?? field}: ${Array.isArray(errors) ? errors.join(' ') : errors}`)

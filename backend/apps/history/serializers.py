@@ -1,6 +1,9 @@
 """
 Serializers for history app
 """
+import json
+
+from django.conf import settings
 from rest_framework import serializers
 from .models import TransformationHistory
 
@@ -36,6 +39,40 @@ class TransformationHistoryCreateSerializer(serializers.ModelSerializer):
             'output_text',
             'statistics'
         ]
+
+    def _validate_text(self, value: str) -> str:
+        limit = settings.HISTORY_MAX_TEXT_LENGTH
+        if len(value) > limit:
+            raise serializers.ValidationError(
+                f'Ten tekst jest za długi, żeby zapisać go w historii (limit: {limit} znaków).'
+            )
+        return value
+
+    def _validate_json(self, value):
+        if len(json.dumps(value, ensure_ascii=False)) > settings.HISTORY_MAX_JSON_LENGTH:
+            raise serializers.ValidationError('Te dane są za duże, żeby zapisać je w historii.')
+        return value
+
+    def validate_input_text(self, value: str) -> str:
+        return self._validate_text(value)
+
+    def validate_output_text(self, value: str) -> str:
+        return self._validate_text(value)
+
+    def validate_parameters(self, value):
+        return self._validate_json(value)
+
+    def validate_statistics(self, value):
+        return self._validate_json(value)
+
+    def validate(self, attrs):
+        limit = settings.HISTORY_MAX_ENTRIES
+        user = self.context['request'].user
+        if TransformationHistory.objects.filter(user=user).count() >= limit:
+            raise serializers.ValidationError(
+                f'Historia jest pełna ({limit} wpisów). Usuń stare wpisy, żeby zapisać nowe.'
+            )
+        return attrs
 
     def create(self, validated_data):
         # Add user from request context

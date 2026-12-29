@@ -3,6 +3,7 @@ Views for history app
 """
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from .models import TransformationHistory
 from .serializers import (
     TransformationHistorySerializer,
@@ -16,6 +17,11 @@ class TransformationHistoryListCreateView(generics.ListCreateAPIView):
     List all transformations for authenticated user or create new history entry
     """
     permission_classes = (permissions.IsAuthenticated,)
+    throttle_scope = 'history_write'
+
+    def get_throttles(self):
+        # Reading the list is not limited; saving is, per account.
+        return [ScopedRateThrottle()] if self.request.method == 'POST' else []
 
     def get_serializer_class(self):
         if self.request.method == 'POST':

@@ -172,10 +172,12 @@ page and the generic tests pick it up automatically.
 # Auth
 POST   /api/token/                  Get JWT tokens
 POST   /api/token/refresh/          Refresh access token
+POST   /api/token/blacklist/        Log out (revokes the refresh token)
+GET    /api/health/                 Health check
 POST   /api/users/register/         Register
 GET    /api/users/profile/          Profile
 
-# Transform
+# Transform (legacy, off unless ENABLE_LEGACY_TRANSFORM_API=True; the site runs its tools in the browser)
 GET    /api/transform/operations/   List all operations
 POST   /api/transform/transform/    Execute a transformation
 
@@ -189,8 +191,9 @@ POST   /api/history/<id>/rerun/     Get data for rerun
 
 **Quick test:**
 ```bash
-curl http://localhost:8000/api/transform/operations/
+curl http://localhost:8000/api/health/
 
+# with ENABLE_LEGACY_TRANSFORM_API=True
 curl -X POST http://localhost:8000/api/transform/transform/ \
   -H "Content-Type: application/json" \
   -d '{"text":"a\nb\na","operation":"remove_duplicates","parameters":{}}'
@@ -220,6 +223,7 @@ DEBUG=True
 ALLOWED_HOSTS=localhost,127.0.0.1
 DB_ENGINE=sqlite3          # or postgresql
 CORS_ALLOW_ALL=True        # set False in production
+ENABLE_LEGACY_TRANSFORM_API=False     # optional: turns the old /api/transform/ endpoints on
 TRANSFORM_THROTTLE_RATE=60/min        # optional: public transform endpoint
 TRANSFORM_MAX_TEXT_LENGTH=10000000    # optional: characters per API request
 ```

@@ -45,7 +45,7 @@ npx eslint .
 Django apps live in `backend/apps/` and are registered in `INSTALLED_APPS` by short name (not dotted path) because `apps/` is added to `sys.path` in `config/settings.py`.
 
 - **`apps/users/`** — JWT-based auth using Django's built-in User model; registration and profile endpoints
-- **`apps/transformer/`** — Legacy server-side transformation API (21 operations, throttled). The frontend no longer calls it; the tools live in the frontend engine
+- **`apps/transformer/`** — Legacy server-side transformation API (21 operations, throttled). The frontend no longer calls it and its URLs are only mounted when `ENABLE_LEGACY_TRANSFORM_API=True`; the tools live in the frontend engine
 - **`apps/history/`** — Per-user history of past transformations (requires auth)
 - **`config/`** — Django project config (settings, root URLs, wsgi/asgi)
 
@@ -73,7 +73,9 @@ Feature-based structure under `frontend/src/`:
 ### API / Networking
 In development, Vite proxies `/api` requests to `localhost:8000`. In production, nginx serves the built frontend and proxies `/api` to the backend container — both use the same relative `/api` base URL in `api.js`.
 
-JWT config: access token 1 hour, refresh token 7 days with rotation.
+JWT config: access token 1 hour, refresh token 7 days with rotation; rotated and logged-out refresh tokens are blacklisted (`/api/token/blacklist/`). Login, registration, token refresh and history writes are rate limited (`DEFAULT_THROTTLE_RATES`). `/api/health/` serves the container health checks.
+
+Security headers, including the Content-Security-Policy, are set in `frontend/nginx.conf`. The policy forbids inline scripts (hence `public/consent-default.js`) and lists every external host; a new external script, font or frame needs its host added there.
 
 ## Environment Variables (`backend/.env`)
 
@@ -83,7 +85,10 @@ DEBUG=True
 ALLOWED_HOSTS=localhost,127.0.0.1
 DB_ENGINE=sqlite3          # or postgresql
 CORS_ALLOW_ALL=True        # set False in production
+ENABLE_LEGACY_TRANSFORM_API=False   # optional: the old /api/transform/ endpoints are off by default
 TRANSFORM_THROTTLE_RATE=60/min   # optional, legacy transform API
+LOGIN_THROTTLE_RATE=10/min       # optional; also REGISTER_ (5/hour), TOKEN_REFRESH_ (30/min), HISTORY_WRITE_ (30/min)
+HISTORY_MAX_TEXT_LENGTH=1000000  # optional: characters per saved text; HISTORY_MAX_ENTRIES=200 per account
 TRANSFORM_MAX_TEXT_LENGTH=10000000   # optional, legacy transform API
 NUM_PROXIES=1              # optional: proxies in front of Django (nginx = 1, + Cloudflare = 2)
 ```

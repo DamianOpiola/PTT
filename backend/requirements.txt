@@ -1,7 +1,8 @@
-Django==5.0
-djangorestframework==3.14.0
-djangorestframework-simplejwt==5.3.1
-django-cors-headers==4.3.1
-python-dotenv==1.0.0
-psycopg2-binary==2.9.9
-gunicorn==21.2.0
+# Ranges take security patch releases on every image build, within a tested minor version.
+Django>=5.2,<5.3
+djangorestframework>=3.16,<3.17
+djangorestframework-simplejwt>=5.5,<5.6
+django-cors-headers>=4.7,<5
+python-dotenv>=1.0,<2
+psycopg2-binary>=2.9.10,<3
+gunicorn>=23,<24

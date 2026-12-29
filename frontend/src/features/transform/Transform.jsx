@@ -31,7 +31,25 @@ const CLEAR_CONFIRM_MS = 3000;
 // Above this size the input is shown as a read-only preview so the page stays fast.
 const INPUT_EDIT_LIMIT = 1_000_000;
 const INPUT_PREVIEW_CHARS = 200_000;
+const HTTP_BAD_REQUEST = 400;
 const HTTP_TOO_LARGE = 413;
+const HTTP_TOO_MANY_REQUESTS = 429;
+
+/** Why saving to history failed, in words the user can act on. */
+function historySaveError(response) {
+  if (response?.status === HTTP_TOO_LARGE) {
+    return 'Ten tekst jest za duży, żeby zapisać go w historii. Wynik nadal możesz pobrać.';
+  }
+  if (response?.status === HTTP_TOO_MANY_REQUESTS) {
+    return 'Za dużo zapisów naraz. Odczekaj chwilę i spróbuj ponownie.';
+  }
+  if (response?.status === HTTP_BAD_REQUEST && response.data && typeof response.data === 'object') {
+    // The server explains the refusal in Polish (text too long, history full).
+    const reasons = Object.values(response.data).flat().filter((reason) => typeof reason === 'string');
+    if (reasons.length > 0) return `${reasons.join(' ')} Wynik nadal możesz pobrać.`;
+  }
+  return 'Nie udało się zapisać w historii. Spróbuj ponownie.';
+}
 
 function loadLastOperation() {
   try {
@@ -315,11 +333,7 @@ export default function Transform() {
       });
       showToast('Zapisano w historii');
     } catch (err) {
-      setError(
-        err.response?.status === HTTP_TOO_LARGE
-          ? 'Ten tekst jest za duży, żeby zapisać go w historii. Wynik nadal możesz pobrać.'
-          : 'Nie udało się zapisać w historii. Spróbuj ponownie.'
-      );
+      setError(historySaveError(err.response));
     }
   };
 

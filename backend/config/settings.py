@@ -61,6 +61,8 @@ INSTALLED_APPS = [
     # Third-party apps
     "rest_framework",
     "rest_framework_simplejwt",
+    # Makes refresh tokens revocable: rotation and logout really invalidate the old token.
+    "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     # Local apps
     "users",
@@ -183,6 +185,12 @@ REST_FRAMEWORK = {
     # The transform endpoint is public, so cap how often one client can call it.
     'DEFAULT_THROTTLE_RATES': {
         'transform': os.getenv('TRANSFORM_THROTTLE_RATE', '60/min'),
+        # Per visitor (IP address): slows down password guessing and mass sign-ups.
+        'login': os.getenv('LOGIN_THROTTLE_RATE', '10/min'),
+        'register': os.getenv('REGISTER_THROTTLE_RATE', '5/hour'),
+        'token_refresh': os.getenv('TOKEN_REFRESH_THROTTLE_RATE', '30/min'),
+        # Per account: how often one user can save to their history.
+        'history_write': os.getenv('HISTORY_WRITE_THROTTLE_RATE', '30/min'),
     },
     # How many proxies sit in front of Django (nginx = 1, nginx behind Cloudflare = 2), so the
     # throttle counts real visitors instead of treating everyone as the proxy. Unset: DRF's default.
@@ -231,3 +239,27 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10MB
 # DRF reads JSON bodies without consulting DATA_UPLOAD_MAX_MEMORY_SIZE, so the
 # transform endpoint enforces its own limit on the text (in characters).
 TRANSFORM_MAX_TEXT_LENGTH = int(os.getenv('TRANSFORM_MAX_TEXT_LENGTH', 10 * 1000 * 1000))
+
+# ==============================================================================
+# LIMITS THAT PROTECT THE SERVER'S DISK AND WORKERS
+# ==============================================================================
+
+# One saved history entry: characters in the text and in the result (each), and entries per account.
+HISTORY_MAX_TEXT_LENGTH = int(os.getenv('HISTORY_MAX_TEXT_LENGTH', 1000 * 1000))
+HISTORY_MAX_ENTRIES = int(os.getenv('HISTORY_MAX_ENTRIES', 200))
+# Options and statistics are small JSON objects; this is their size limit in characters.
+HISTORY_MAX_JSON_LENGTH = 20 * 1000
+
+# The old server-side transformation API. The site runs its tools in the browser and does not
+# call it, so it stays off unless someone needs it.
+ENABLE_LEGACY_TRANSFORM_API = os.getenv('ENABLE_LEGACY_TRANSFORM_API', 'False') == 'True'
+
+# Request limits are counted in the cache. In production gunicorn runs several processes, so the
+# cache has to be shared between them; a directory inside the container is enough for one server.
+if not DEBUG:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+            'LOCATION': os.getenv('CACHE_DIR', '/tmp/ptt-cache'),
+        }
+    }

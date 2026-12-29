@@ -8,6 +8,9 @@ import Icon from '../../components/Icon';
 import PageLayout from '../../components/PageLayout';
 import './auth.css';
 
+const HTTP_UNAUTHORIZED = 401;
+const HTTP_TOO_MANY_REQUESTS = 429;
+
 const ACCOUNT_BENEFITS = [
   ['floppy-disk', 'Zapisuj wyniki', 'Jednym kliknięciem odkładasz tekst i wynik do swojej historii.'],
   ['rotate-right', 'Wracaj do dawnej pracy', 'Otwierasz zapisany tekst w tym samym narzędziu, z tymi samymi opcjami.'],
@@ -32,12 +35,14 @@ export default function Login() {
       await login(username, password);
       navigate('/');
     } catch (err) {
-      const badCredentials = err.response?.status === 401;
-      setError(
-        badCredentials
-          ? 'Logowanie nie powiodło się. Sprawdź nazwę użytkownika i hasło.'
-          : err.response?.data?.detail || 'Logowanie nie powiodło się. Spróbuj ponownie za chwilę.'
-      );
+      const status = err.response?.status;
+      if (status === HTTP_UNAUTHORIZED) {
+        setError('Logowanie nie powiodło się. Sprawdź nazwę użytkownika i hasło.');
+      } else if (status === HTTP_TOO_MANY_REQUESTS) {
+        setError('Za dużo prób logowania. Odczekaj minutę i spróbuj ponownie.');
+      } else {
+        setError(err.response?.data?.detail || 'Logowanie nie powiodło się. Spróbuj ponownie za chwilę.');
+      }
     } finally {
       setLoading(false);
     }

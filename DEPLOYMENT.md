@@ -48,6 +48,16 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 Migrations run automatically when the backend container starts. The database lives in the
 `ptt_postgres_data` volume and survives rebuilds; `down -v` would delete it.
 
+## Security settings worth knowing
+
+- Logging in is limited to 10 attempts a minute per visitor, registration to 5 an hour, saving to history
+  to 30 a minute per account. One saved text can have 1,000,000 characters and an account 200 entries.
+  All of these can be changed with environment variables (see `backend/config/settings.py`).
+- nginx sends a Content-Security-Policy that allows only the site's own scripts. Before adding Google
+  ads, add their hosts to the policy in `frontend/nginx.conf`, or the ads will be blocked.
+- Logged-out and rotated refresh tokens are kept in the database until they expire. To clear old ones:
+  `docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend python manage.py flushexpiredtokens`
+
 ## Useful commands
 
 ```bash
