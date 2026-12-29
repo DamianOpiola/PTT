@@ -176,6 +176,9 @@ POST   /api/token/blacklist/        Log out (revokes the refresh token)
 GET    /api/health/                 Health check
 POST   /api/users/register/         Register
 GET    /api/users/profile/          Profile
+DELETE /api/users/profile/          Delete the account (needs the password)
+POST   /api/users/password-reset/           Send a reset link by e-mail
+POST   /api/users/password-reset/confirm/   Set a new password with the link
 
 # Transform (legacy, off unless ENABLE_LEGACY_TRANSFORM_API=True; the site runs its tools in the browser)
 GET    /api/transform/operations/   List all operations

@@ -7,6 +7,7 @@ import { useAuth } from '../services/authContext';
 import { hasUnseenRelease, subscribeToSeenRelease } from '../features/changelog/seenRelease.js';
 import { isHighContrast, setHighContrast } from './contrast.js';
 import Icon from './Icon';
+import { ACCOUNT_PATH } from '../features/auth/authPaths.js';
 import './Navbar.css';
 
 export default function Navbar() {
@@ -90,9 +91,10 @@ export default function Navbar() {
                 <Icon name="clock-rotate-left" />
                 Historia
               </Link>
-              <span className="navbar-user">
-                Cześć, {user?.username}
-              </span>
+              <Link to={ACCOUNT_PATH} className="navbar-link" title="Twoje konto">
+                <Icon name="user" />
+                {user?.username}
+              </Link>
               <button onClick={handleLogout} className="navbar-btn">
                 <span><Icon name="right-from-bracket" />Wyloguj</span>
               </button>

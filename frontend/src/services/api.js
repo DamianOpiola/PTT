@@ -89,6 +89,27 @@ export const authAPI = {
     return response.data;
   },
 
+  // Plain axios for the two password-reset calls: they are made while logged out, and a refused
+  // link must not trigger the token refresh and redirect above.
+  requestPasswordReset: async (email) => {
+    const response = await axios.post(`${API_BASE_URL}/users/password-reset/`, { email });
+    return response.data;
+  },
+
+  confirmPasswordReset: async ({ uid, token, password, password2 }) => {
+    const response = await axios.post(`${API_BASE_URL}/users/password-reset/confirm/`, {
+      uid,
+      token,
+      password,
+      password2,
+    });
+    return response.data;
+  },
+
+  deleteAccount: async (password) => {
+    await api.delete('/users/profile/', { data: { password } });
+  },
+
   updateProfile: async (userData) => {
     const response = await api.patch('/users/profile/', userData);
     return response.data;

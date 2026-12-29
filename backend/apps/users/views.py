@@ -8,6 +8,7 @@ from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
+from .account import revoke_refresh_tokens
 from .serializers import RegisterSerializer, UserSerializer
 
 
@@ -62,10 +63,25 @@ class RegisterView(generics.CreateAPIView):
 
 class UserProfileView(generics.RetrieveUpdateAPIView):
     """
-    API endpoint for viewing and updating user profile
+    API endpoint for viewing and updating user profile, and for deleting the account
     """
     serializer_class = UserSerializer
     permission_classes = (permissions.IsAuthenticated,)
+    throttle_scope = 'account_delete'
+
+    def get_throttles(self):
+        # Deleting asks for the password, so limit how often it can be tried.
+        return [ScopedRateThrottle()] if self.request.method == 'DELETE' else []
 
     def get_object(self):
         return self.request.user
+
+    def delete(self, request):
+        """Delete the account with everything saved on it. Requires the current password."""
+        user = request.user
+        password = request.data.get('password')
+        if not isinstance(password, str) or not user.check_password(password):
+            return Response({'password': ['Nieprawidłowe hasło.']}, status=status.HTTP_400_BAD_REQUEST)
+        revoke_refresh_tokens(user)
+        user.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

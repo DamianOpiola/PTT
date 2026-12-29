@@ -191,6 +191,10 @@ REST_FRAMEWORK = {
         'token_refresh': os.getenv('TOKEN_REFRESH_THROTTLE_RATE', '30/min'),
         # Per account: how often one user can save to their history.
         'history_write': os.getenv('HISTORY_WRITE_THROTTLE_RATE', '30/min'),
+        # Asking for a link is strict (it sends mail); setting the password allows a few retries.
+        'password_reset': os.getenv('PASSWORD_RESET_THROTTLE_RATE', '5/hour'),
+        'password_reset_confirm': os.getenv('PASSWORD_RESET_CONFIRM_THROTTLE_RATE', '20/hour'),
+        'account_delete': os.getenv('ACCOUNT_DELETE_THROTTLE_RATE', '5/hour'),
     },
     # How many proxies sit in front of Django (nginx = 1, nginx behind Cloudflare = 2), so the
     # throttle counts real visitors instead of treating everyone as the proxy. Unset: DRF's default.
@@ -263,3 +267,26 @@ if not DEBUG:
             'LOCATION': os.getenv('CACHE_DIR', '/tmp/ptt-cache'),
         }
     }
+
+# ==============================================================================
+# E-MAIL (password reset links)
+# ==============================================================================
+
+# Where the site is reached by visitors; reset links point here. Never taken from the request,
+# so a forged Host header cannot redirect a reset link.
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
+PASSWORD_RESET_TIMEOUT = 60 * 60  # seconds a reset link stays valid
+PASSWORD_RESET_SEND_IN_BACKGROUND = True
+
+EMAIL_HOST = os.getenv('EMAIL_HOST', '')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT') or 587)
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True') == 'True'
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.getenv('EMAIL_FROM') or f"PTT <no-reply@{FRONTEND_URL.split('//')[-1].split(':')[0]}>"
+# Without a mail server the message is written to the server log instead of being sent.
+EMAIL_BACKEND = (
+    'django.core.mail.backends.smtp.EmailBackend' if EMAIL_HOST
+    else 'django.core.mail.backends.console.EmailBackend'
+)

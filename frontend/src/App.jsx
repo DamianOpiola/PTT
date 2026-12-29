@@ -6,6 +6,10 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './services/authContext';
 import Login from './features/auth/Login';
 import Register from './features/auth/Register';
+import Account from './features/auth/Account';
+import ForgotPassword from './features/auth/ForgotPassword';
+import ResetPassword from './features/auth/ResetPassword';
+import { ACCOUNT_PATH, FORGOT_PASSWORD_PATH, RESET_PASSWORD_PATH } from './features/auth/authPaths.js';
 import Transform from './features/transform/Transform';
 import Help from './features/help/Help';
 import Changelog from './features/changelog/Changelog';
@@ -59,6 +63,24 @@ function AppRoutes() {
             <PublicRoute>
               <Register />
             </PublicRoute>
+          }
+        />
+        <Route
+          path={FORGOT_PASSWORD_PATH}
+          element={
+            <PublicRoute>
+              <ForgotPassword />
+            </PublicRoute>
+          }
+        />
+        {/* Opened from an e-mail link, logged in or not */}
+        <Route path={RESET_PASSWORD_PATH} element={<ResetPassword />} />
+        <Route
+          path={ACCOUNT_PATH}
+          element={
+            <ProtectedRoute>
+              <Account />
+            </ProtectedRoute>
           }
         />
         {/* Transform page is public - no login required */}

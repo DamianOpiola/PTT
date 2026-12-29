@@ -44,7 +44,7 @@ npx eslint .
 ### Backend
 Django apps live in `backend/apps/` and are registered in `INSTALLED_APPS` by short name (not dotted path) because `apps/` is added to `sys.path` in `config/settings.py`.
 
-- **`apps/users/`** — JWT-based auth using Django's built-in User model; registration and profile endpoints
+- **`apps/users/`** — JWT-based auth using Django's built-in User model; registration and profile endpoints; `account.py` holds password reset by e-mail and the helpers for account deletion (`DELETE /api/users/profile/` with the password)
 - **`apps/transformer/`** — Legacy server-side transformation API (21 operations, throttled). The frontend no longer calls it and its URLs are only mounted when `ENABLE_LEGACY_TRANSFORM_API=True`; the tools live in the frontend engine
 - **`apps/history/`** — Per-user history of past transformations (requires auth)
 - **`config/`** — Django project config (settings, root URLs, wsgi/asgi)
@@ -88,6 +88,8 @@ CORS_ALLOW_ALL=True        # set False in production
 ENABLE_LEGACY_TRANSFORM_API=False   # optional: the old /api/transform/ endpoints are off by default
 TRANSFORM_THROTTLE_RATE=60/min   # optional, legacy transform API
 LOGIN_THROTTLE_RATE=10/min       # optional; also REGISTER_ (5/hour), TOKEN_REFRESH_ (30/min), HISTORY_WRITE_ (30/min)
+FRONTEND_URL=http://localhost:5173  # where password reset links point
+EMAIL_HOST=                      # optional SMTP server (+ EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_USE_TLS, EMAIL_FROM); empty = mails go to the log
 HISTORY_MAX_TEXT_LENGTH=1000000  # optional: characters per saved text; HISTORY_MAX_ENTRIES=200 per account
 TRANSFORM_MAX_TEXT_LENGTH=10000000   # optional, legacy transform API
 NUM_PROXIES=1              # optional: proxies in front of Django (nginx = 1, + Cloudflare = 2)

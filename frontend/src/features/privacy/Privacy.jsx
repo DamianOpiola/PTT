@@ -5,6 +5,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import PageLayout from '../../components/PageLayout';
+import { ACCOUNT_PATH } from '../auth/authPaths.js';
 import { reopenConsent } from '../consent/consent.js';
 import './privacy.css';
 
@@ -76,14 +77,18 @@ export default function Privacy() {
         <h2>3. Konto i historia</h2>
         <p>Jeśli założysz konto, przechowujemy:</p>
         <ul>
-          <li>nazwę użytkownika, adres e-mail oraz — jeśli je podasz — imię i nazwisko,</li>
+          <li>
+            nazwę użytkownika, adres e-mail (używamy go tylko do wysłania linku, gdy zapomnisz hasła) oraz — jeśli je
+            podasz — imię i nazwisko,
+          </li>
           <li>hasło w postaci zaszyfrowanego skrótu (nie znamy Twojego hasła),</li>
           <li>wpisy historii, które sam zapiszesz: narzędzie, opcje, tekst wejściowy i wynik.</li>
         </ul>
         <p>
           Podstawą jest wykonanie usługi, o którą prosisz (art. 6 ust. 1 lit. b RODO). Dane trzymamy do czasu
           usunięcia konta. Pojedyncze wpisy historii możesz usuwać samodzielnie na stronie{' '}
-          <Link to="/history">Historia</Link>; o usunięcie konta napisz przez kontakt podany wyżej.
+          <Link to="/history">Historia</Link>, a całe konto razem z historią — na stronie{' '}
+          <Link to={ACCOUNT_PATH}>Twoje konto</Link> (po zalogowaniu). Usunięcie jest natychmiastowe i trwałe.
         </p>
 
         <h2>4. Co strona zapamiętuje w Twojej przeglądarce</h2>
@@ -135,6 +140,10 @@ export default function Privacy() {
           <li>
             <strong>Cloudflare (cdnjs)</strong> — z tej sieci przeglądarka pobiera zestaw ikon. Przy pobieraniu
             Cloudflare widzi Twój adres IP, jak przy każdym połączeniu w internecie.
+          </li>
+          <li>
+            <strong>Dostawca poczty</strong>, przez którego wysyłamy wiadomość z linkiem do ustawienia nowego hasła —
+            widzi Twój adres e-mail i treść tej wiadomości.
           </li>
           <li>
             <strong>Google</strong> — w zakresie reklam opisanym wyżej.

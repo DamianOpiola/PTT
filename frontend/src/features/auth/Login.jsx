@@ -2,14 +2,14 @@
  * Login Component
  */
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ACCOUNT_DELETED_QUERY, FORGOT_PASSWORD_PATH, HTTP_TOO_MANY_REQUESTS } from './authPaths.js';
 import { useAuth } from '../../services/authContext';
 import Icon from '../../components/Icon';
 import PageLayout from '../../components/PageLayout';
 import './auth.css';
 
 const HTTP_UNAUTHORIZED = 401;
-const HTTP_TOO_MANY_REQUESTS = 429;
 
 const ACCOUNT_BENEFITS = [
   ['floppy-disk', 'Zapisuj wyniki', 'Jednym kliknięciem odkładasz tekst i wynik do swojej historii.'],
@@ -25,6 +25,7 @@ export default function Login() {
 
   const { login } = useAuth();
   const navigate = useNavigate();
+  const accountDeleted = useLocation().search.includes(ACCOUNT_DELETED_QUERY);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -55,6 +56,15 @@ export default function Login() {
         <h1>Logowanie</h1>
         <p className="auth-subtitle">Witaj ponownie w PTT</p>
 
+        {accountDeleted && !error && (
+          <div className="auth-notice" role="status">
+            <Icon name="circle-check" />
+            <div>
+              <strong>Konto zostało usunięte</strong> razem z zapisaną historią. Narzędzia działają dalej bez logowania.
+            </div>
+          </div>
+        )}
+
         {error && <div className="error-message">{error}</div>}
 
         <form onSubmit={handleSubmit}>
@@ -81,6 +91,10 @@ export default function Login() {
               disabled={loading}
             />
           </div>
+
+          <p className="auth-forgot">
+            <Link to={FORGOT_PASSWORD_PATH}>Nie pamiętasz hasła?</Link>
+          </p>
 
           <button type="submit" className="btn-primary" disabled={loading}>
             {loading ? 'Logowanie…' : 'Zaloguj'}

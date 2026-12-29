@@ -29,6 +29,13 @@ export const RELEASES = Object.freeze([
       },
       {
         kind: 'new',
+        title: 'Nowe hasło e-mailem i usuwanie konta',
+        text: 'Gdy zapomnisz hasła, na stronie logowania poprosisz o link do ustawienia nowego. A na stronie „Twoje konto” (kliknij swoją nazwę w menu) możesz samodzielnie usunąć konto razem z całą historią.',
+        to: '/login',
+        linkLabel: 'Przejdź do logowania',
+      },
+      {
+        kind: 'new',
         title: 'Polityka prywatności i pytanie o pliki cookie',
         text: 'Przy pierwszej wizycie strona pyta o zgodę na reklamowe pliki cookie — odmowa jest tak samo łatwa jak zgoda, a decyzję można zmienić w stopce. Polityka opisuje prostym językiem, co i gdzie jest zapisywane.',
         to: '/polityka-prywatnosci',

@@ -48,6 +48,18 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 Migrations run automatically when the backend container starts. The database lives in the
 `ptt_postgres_data` volume and survives rebuilds; `down -v` would delete it.
 
+## Password reset e-mails
+
+"Nie pamiętasz hasła?" sends a link by e-mail, so the backend needs a mail server (SMTP). Fill in the
+`EMAIL_*` lines in `.env.prod` (any provider works: your domain's mailbox, Brevo, Mailgun, Amazon SES…)
+and run the update command below. Until then the message, with its link, is only written to the backend
+log and nobody receives it. To check the settings:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend \
+  python manage.py sendtestemail you@example.com
+```
+
 ## Security settings worth knowing
 
 - Logging in is limited to 10 attempts a minute per visitor, registration to 5 an hour, saving to history
