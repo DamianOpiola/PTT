@@ -5,6 +5,8 @@ import { useState, useEffect, useSyncExternalStore } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../services/authContext';
 import { hasUnseenRelease, subscribeToSeenRelease } from '../features/changelog/seenRelease.js';
+import { isHighContrast, setHighContrast } from './contrast.js';
+import Icon from './Icon';
 import './Navbar.css';
 
 export default function Navbar() {
@@ -22,6 +24,12 @@ export default function Navbar() {
     if (saved) return saved === 'dark';
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
+
+  const [highContrast, setHighContrastState] = useState(isHighContrast);
+  const toggleContrast = () => {
+    setHighContrast(!highContrast);
+    setHighContrastState(!highContrast);
+  };
 
   const toggleTheme = () => {
     const next = isDark ? 'light' : 'dark';
@@ -55,34 +63,48 @@ export default function Navbar() {
             title={isDark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'}
             aria-label={isDark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'}
           >
-            {isDark ? '☀' : '☾'}
+            <Icon name={isDark ? 'sun' : 'moon'} />
           </button>
-          <Link to="/help" className="navbar-link">Pomoc</Link>
+          <button
+            className={`btn-theme-toggle${highContrast ? ' active' : ''}`}
+            onClick={toggleContrast}
+            aria-pressed={highContrast}
+            title={highContrast ? 'Wyłącz wysoki kontrast' : 'Włącz wysoki kontrast'}
+            aria-label="Wysoki kontrast"
+          >
+            <Icon name="circle-half-stroke" />
+          </button>
+          <Link to="/help" className="navbar-link"><Icon name="circle-question" />Pomoc</Link>
           <Link to="/nowosci" className="navbar-link navbar-link-news">
+            <Icon name="bullhorn" />
             Nowości
             {hasNews && <span className="navbar-news-dot" title="Jest coś nowego" aria-label="jest coś nowego" />}
           </Link>
           {isAuthenticated ? (
             <>
               <Link to="/" className="navbar-link">
+                <Icon name="wand-magic-sparkles" />
                 Narzędzia
               </Link>
               <Link to="/history" className="navbar-link">
+                <Icon name="clock-rotate-left" />
                 Historia
               </Link>
               <span className="navbar-user">
                 Cześć, {user?.username}
               </span>
               <button onClick={handleLogout} className="navbar-btn">
-                <span>Wyloguj</span>
+                <span><Icon name="right-from-bracket" />Wyloguj</span>
               </button>
             </>
           ) : (
             <>
               <Link to="/login" className="navbar-link">
+                <Icon name="right-to-bracket" />
                 Zaloguj
               </Link>
               <Link to="/register" className="navbar-link">
+                <Icon name="user-plus" />
                 Załóż konto
               </Link>
             </>

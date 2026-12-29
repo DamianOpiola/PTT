@@ -16,6 +16,23 @@ export const RELEASES = Object.freeze([
     summary: 'Porządki po dużej przebudowie: naprawiona historia i kilka sytuacji, w których narzędzia się myliły.',
     items: [
       {
+        kind: 'new',
+        title: 'Przełącznik widoku',
+        text: 'Tekst i wynik obok siebie, jeden pod drugim na całą szerokość, albo tylko jedno z nich. Wygodne przy długich liniach; wybór jest zapamiętywany.',
+        to: '/',
+        linkLabel: 'Wypróbuj widoki',
+      },
+      {
+        kind: 'new',
+        title: 'Tryb wysokiego kontrastu',
+        text: 'Przycisk z półkolem w menu włącza czysto czarno-biały wygląd z wyraźnymi obramowaniami — w jasnej i ciemnej wersji. Strona włączy go też sama, jeśli taki tryb jest ustawiony w systemie.',
+      },
+      {
+        kind: 'better',
+        title: 'Ikony przy narzędziach i przyciskach',
+        text: 'Każde narzędzie i każda grupa ma swoją ikonę, więc łatwiej trafić wzrokiem na to, czego się szuka.',
+      },
+      {
         kind: 'fix',
         title: 'Historia otwiera się poprawnie',
         text: 'Strona historii pokazywała pusty ekran, gdy był na niej choć jeden zapisany wynik. Teraz widać listę, szczegóły i można wrócić do dawnego tekstu jednym kliknięciem.',

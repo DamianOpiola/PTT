@@ -1,6 +1,7 @@
 /**
  * History Item Component
  */
+import Icon from '../../components/Icon';
 import { getOperation } from '../transform/engine/registry.js';
 
 export default function HistoryItem({ item, onView, onDelete, onRerun, isSelected }) {
@@ -29,13 +30,13 @@ export default function HistoryItem({ item, onView, onDelete, onRerun, isSelecte
 
       <div className="item-actions">
         <button onClick={onView} className="btn-small">
-          Pokaż
+          <Icon name="eye" />Pokaż
         </button>
         <button onClick={onRerun} className="btn-small">
-          Uruchom ponownie
+          <Icon name="rotate-right" />Uruchom ponownie
         </button>
         <button onClick={onDelete} className="btn-small btn-danger-small">
-          Usuń
+          <Icon name="trash" />Usuń
         </button>
       </div>
     </div>

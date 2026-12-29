@@ -1254,3 +1254,121 @@ button.operation-option:focus-visible,
     padding-right: var(--space-6);
   }
 }
+
+/* ── View switcher: side by side, stacked, text only, result only ───── */
+.view-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-8) 0;
+}
+
+.view-switcher-label {
+  margin-right: var(--space-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.view-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+}
+
+.view-option:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.view-option.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text-primary);
+}
+
+.view-icon {
+  flex-shrink: 0;
+}
+
+.view-switcher + .panes {
+  padding-top: var(--space-4);
+}
+
+.panes.view-stacked,
+.panes.view-input,
+.panes.view-output {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.panes.view-stacked .pane-body,
+.panes.view-stacked .pane-body .unified-text-area {
+  min-height: 300px;
+}
+
+.panes.view-input .pane-output,
+.panes.view-output .pane-input {
+  display: none;
+}
+
+.panes.view-input .pane-body,
+.panes.view-input .pane-body .unified-text-area,
+.panes.view-output .pane-body,
+.panes.view-output .pane-body .unified-text-area {
+  min-height: 60vh;
+}
+
+@media (max-width: 768px) {
+  .view-switcher {
+    justify-content: flex-start;
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+  }
+}
+
+/* ── Icons next to tools ───── */
+.operation-icon {
+  color: var(--accent);
+  opacity: 0.9;
+  font-size: 0.85rem;
+}
+
+.operation-option.active .operation-icon {
+  opacity: 1;
+}
+
+.tool-title-icon {
+  color: var(--accent);
+  margin-right: 0.6em;
+}
+
+.category-name .icon {
+  font-size: 0.7rem;
+}
+
+/* ── High contrast: selected things are filled solid, not tinted ───── */
+html[data-contrast="high"] .operation-option.active,
+html[data-contrast="high"] .view-option.active,
+html[data-contrast="high"] .step-tab.active {
+  background: var(--accent);
+  color: var(--bg-primary);
+}
+
+html[data-contrast="high"] .operation-option.active .operation-option-label,
+html[data-contrast="high"] .operation-option.active .operation-icon {
+  color: var(--bg-primary);
+}

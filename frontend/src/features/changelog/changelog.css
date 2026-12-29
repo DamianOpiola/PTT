@@ -69,7 +69,7 @@
   padding: 0 var(--space-6);
   border-radius: var(--radius-full);
   background: var(--accent);
-  color: #fff;
+  color: var(--bg-secondary);
   font-size: 0.95rem;
   font-weight: 600;
   text-decoration: none;
@@ -78,7 +78,7 @@
 
 .changelog-cta:hover {
   background: var(--accent-hover);
-  color: #fff;
+  color: var(--bg-secondary);
 }
 
 .changelog-cta:active {
@@ -162,7 +162,7 @@
   padding: 2px var(--space-2);
   border-radius: var(--radius-full);
   background: var(--accent);
-  color: #fff;
+  color: var(--bg-secondary);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.04em;

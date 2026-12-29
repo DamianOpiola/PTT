@@ -1,6 +1,7 @@
 /**
  * Read-only pane with the live result of the selected tool.
  */
+import Icon from '../../components/Icon';
 import { formatCount } from './engine/fileIO.js';
 
 export const RESULT_DISPLAY_LIMIT = 300_000;
@@ -29,7 +30,7 @@ export default function ResultPane({ result, hasInput, missing, inputStats, isUn
 
   const renderBody = () => {
     if (!hasInput) {
-      return <Message>Wynik pojawi się tutaj, gdy tylko dodasz tekst po lewej.</Message>;
+      return <Message>Wynik pojawi się tutaj, gdy tylko dodasz swój tekst.</Message>;
     }
     if (missing.length > 0) {
       return (
@@ -58,7 +59,7 @@ export default function ResultPane({ result, hasInput, missing, inputStats, isUn
   };
 
   return (
-    <section className="pane" aria-label="Wynik">
+    <section className="pane pane-output" aria-label="Wynik">
       <div className="text-header">
         <h2 className="pane-title">
           Wynik
@@ -68,13 +69,13 @@ export default function ResultPane({ result, hasInput, missing, inputStats, isUn
         </h2>
         <div className="text-header-actions">
           <button type="button" className="btn-text-action" onClick={onCopy} disabled={!hasOutput} title="Skopiuj cały wynik (Ctrl/Cmd+Shift+C)">
-            Kopiuj
+            <Icon name="copy" />Kopiuj
           </button>
           <button type="button" className="btn-text-action" onClick={onDownload} disabled={!hasOutput} title="Zapisz cały wynik jako plik .txt">
-            ↓ Pobierz
+            <Icon name="download" />Pobierz
           </button>
           <button type="button" className="btn-text-action" onClick={onContinue} disabled={!isDone} title="Pracuj dalej na wyniku innym narzędziem (Ctrl/Cmd+Enter)">
-            Użyj dalej →
+            Użyj dalej<Icon name="arrow-right" className="icon-after" />
           </button>
         </div>
       </div>

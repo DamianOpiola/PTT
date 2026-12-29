@@ -10,6 +10,10 @@ import PageLayout from '../../components/PageLayout';
 import OperationsSidebar from './OperationsSidebar';
 import ParametersPanel from './ParametersPanel';
 import ResultPane from './ResultPane';
+import ViewSwitcher from './ViewSwitcher';
+import Icon from '../../components/Icon';
+import { toolIcon } from './toolIcons.js';
+import { effectiveView, loadView, rememberView } from './viewPreference.js';
 import { OPERATIONS, getOperation, missingRequired, resolveParams } from './engine/registry.js';
 import { countStats } from './engine/textUtils.js';
 import { useTransformRunner } from './engine/useTransformRunner.js';
@@ -87,6 +91,11 @@ export default function Transform() {
   const [clearConfirm, setClearConfirm] = useState(false);
   const [toast, setToast] = useState(null);
   const [wrapLines, setWrapLines] = useState(true);
+  const [view, setView] = useState(loadView);
+  const changeView = (id) => {
+    setView(id);
+    rememberView(id);
+  };
 
   const inputRef = useRef(null);
   const syncTimerRef = useRef(null);
@@ -335,9 +344,9 @@ export default function Transform() {
 
           <div className="main-content">
             <header className="tool-intro">
-              <h1 className="tool-title">{operation.label}</h1>
+              <h1 className="tool-title"><Icon name={toolIcon(operation.name)} className="tool-title-icon" />{operation.label}</h1>
               <p className="tool-description">{operation.description}</p>
-              <p className="tool-privacy">Działa w Twojej przeglądarce — Twój tekst nie jest nigdzie wysyłany.</p>
+              <p className="tool-privacy"><Icon name="shield-halved" />Działa w Twojej przeglądarce — Twój tekst nie jest nigdzie wysyłany.</p>
             </header>
 
             {error && (
@@ -353,8 +362,10 @@ export default function Transform() {
               missing={hasText ? missing : []}
             />
 
-            <div className={`panes${wrapLines ? '' : ' no-wrap'}`}>
-              <section className="pane" aria-label="Twój tekst">
+            <ViewSwitcher view={view} onChange={changeView} />
+
+            <div className={`panes view-${effectiveView(view, hasText)}${wrapLines ? '' : ' no-wrap'}`}>
+              <section className="pane pane-input" aria-label="Twój tekst">
                 <div className="text-header">
                   <div className="step-tabs">
                     {steps.map((step, i) => (
@@ -378,11 +389,11 @@ export default function Transform() {
                         onClick={handleTryExample}
                         title="Wstaw krótki przykład, żeby zobaczyć, co robi to narzędzie"
                       >
-                        Przykład
+                        <Icon name="lightbulb" />Przykład
                       </button>
                     )}
                     <label className="btn-text-action" title="Otwórz plik tekstowy z komputera (.txt, .csv, .log, .json…)">
-                      ↑ Otwórz plik
+                      <Icon name="folder-open" />Otwórz plik
                       <input type="file" style={{ display: 'none' }} onChange={handleFileUpload} />
                     </label>
                     <button
@@ -392,7 +403,7 @@ export default function Transform() {
                       disabled={!canClear}
                       title={clearConfirm ? 'Kliknij ponownie, aby usunąć tekst i wszystkie kroki' : 'Usuń tekst i zacznij od nowa'}
                     >
-                      {clearConfirm ? 'Na pewno?' : 'Wyczyść'}
+                      <Icon name={clearConfirm ? 'triangle-exclamation' : 'eraser'} />{clearConfirm ? 'Na pewno?' : 'Wyczyść'}
                     </button>
                   </div>
                 </div>
@@ -477,12 +488,12 @@ export default function Transform() {
                 className="btn-transform"
                 disabled={result.status !== 'done' || !result.output}
               >
-                <span>Kopiuj wynik</span>
+                <span><Icon name="copy" />Kopiuj wynik</span>
               </button>
 
               {isAuthenticated && result.status === 'done' && (
                 <button type="button" onClick={handleSaveToHistory} className="btn-secondary btn-save-history">
-                  Zapisz w historii
+                  <Icon name="floppy-disk" />Zapisz w historii
                 </button>
               )}
             </div>

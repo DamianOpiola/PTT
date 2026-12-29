@@ -2,7 +2,9 @@
  * Sidebar with all tools, grouped by category and searchable in plain language.
  */
 import { useState } from 'react';
+import Icon from '../../components/Icon';
 import { groupOperations } from './engine/registry.js';
+import { categoryIcon, toolIcon } from './toolIcons.js';
 
 export default function OperationsSidebar({ selectedName, onSelect }) {
   const [search, setSearch] = useState('');
@@ -49,7 +51,7 @@ export default function OperationsSidebar({ selectedName, onSelect }) {
               onClick={() => toggleCategory(category)}
               aria-expanded={!isCollapsed}
             >
-              <span className="category-name">{category}</span>
+              <span className="category-name"><Icon name={categoryIcon(category)} />{category}</span>
               {!isSearching && <span className="category-count">({operations.length})</span>}
               <span className={`category-chevron${isCollapsed ? ' collapsed' : ''}`}>▾</span>
             </button>
@@ -64,6 +66,7 @@ export default function OperationsSidebar({ selectedName, onSelect }) {
                   title={op.description}
                   onClick={() => onSelect(op)}
                 >
+                  <Icon name={toolIcon(op.name)} className="operation-icon" />
                   <span className="operation-option-label">{op.label}</span>
                 </button>
               ))}

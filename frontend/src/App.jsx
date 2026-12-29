@@ -12,6 +12,7 @@ import Changelog from './features/changelog/Changelog';
 import History from './features/history/History';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import { applyContrast, followSystemContrast } from './components/contrast.js';
 import './App.css';
 
 // Protected Route component
@@ -81,6 +82,11 @@ function AppRoutes() {
 }
 
 function App() {
+  useEffect(() => {
+    applyContrast();
+    return followSystemContrast();
+  }, []);
+
   useEffect(() => {
     const saved = localStorage.getItem('theme');
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');

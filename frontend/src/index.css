@@ -89,6 +89,75 @@ html[data-theme="dark"] {
   --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.70);
 }
 
+/* ── High contrast: pure black and white, solid borders, no see-through text ── */
+html[data-contrast="high"] {
+  --bg-primary: #ffffff;
+  --bg-secondary: #ffffff;
+  --text-primary: #000000;
+  --text-secondary: #000000;
+  --accent: #00513b;
+  --accent-hover: #003a2a;
+  --danger: #a30000;
+  --success: #00513b;
+  --border: #000000;
+  --border-hover: #000000;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+}
+
+html[data-theme="dark"][data-contrast="high"] {
+  --bg-primary: #000000;
+  --bg-secondary: #000000;
+  --text-primary: #ffffff;
+  --text-secondary: #ffffff;
+  --accent: #7dffd6;
+  --accent-hover: #c2ffec;
+  --danger: #ff8a8a;
+  --success: #7dffd6;
+  --border: #ffffff;
+  --border-hover: #ffffff;
+}
+
+html[data-contrast="high"] :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+html[data-contrast="high"] a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+html[data-contrast="high"] ::placeholder {
+  color: var(--text-primary);
+  opacity: 0.75;
+}
+
+html[data-contrast="high"] button:disabled,
+html[data-contrast="high"] .btn-text-action:disabled {
+  opacity: 0.55;
+}
+
+html[data-contrast="high"] input,
+html[data-contrast="high"] select,
+html[data-contrast="high"] textarea {
+  border-width: 2px;
+}
+
+/* ── Icons ── */
+.icon {
+  flex-shrink: 0;
+  width: 1.15em;
+  margin-right: 0.5em;
+  text-align: center;
+}
+
+.icon.icon-after {
+  margin-right: 0;
+  margin-left: 0.5em;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;

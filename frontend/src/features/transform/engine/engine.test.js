@@ -578,3 +578,13 @@ test('the description for AI agents covers every tool', async () => {
   assert.match(full, /Przykład — po:\n\n {4}jabłko\n {4}banan\n {4}wiśnia/);
   assert.ok(short.length < full.length);
 });
+
+test('every tool and every group has an icon', async () => {
+  const { TOOL_ICONS, CATEGORY_ICONS } = await import('../toolIcons.js');
+  for (const operation of OPERATIONS) {
+    assert.match(TOOL_ICONS[operation.name] ?? '', /^[a-z-]+$/, `no icon for ${operation.name}`);
+  }
+  for (const { category } of groupOperations()) {
+    assert.ok(CATEGORY_ICONS[category], `no icon for group ${category}`);
+  }
+});

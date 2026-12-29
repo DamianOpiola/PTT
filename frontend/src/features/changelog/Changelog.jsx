@@ -3,6 +3,7 @@
  */
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import Icon from '../../components/Icon';
 import PageLayout from '../../components/PageLayout';
 import { OPERATIONS, getOperation } from '../transform/engine/registry.js';
 import { KINDS, RELEASES } from './changelogData.js';
@@ -10,6 +11,7 @@ import { markReleaseSeen } from './seenRelease.js';
 import './changelog.css';
 
 const PAGE_TITLE = 'Nowości · PTT - Powerful Text Transformer';
+const KIND_ICONS = { new: 'star', better: 'arrow-trend-up', fix: 'wrench' };
 const DATE_FORMAT = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
 
 function formatDate(isoDate) {
@@ -28,7 +30,7 @@ function ChangeItem({ item }) {
   const link = itemLink(item);
   return (
     <li className="change-item">
-      <span className={`change-kind change-kind-${item.kind}`}>{KINDS[item.kind]}</span>
+      <span className={`change-kind change-kind-${item.kind}`}><Icon name={KIND_ICONS[item.kind]} />{KINDS[item.kind]}</span>
       <div className="change-body">
         <h3 className="change-title">{item.title}</h3>
         <p className="change-text">{item.text}</p>

@@ -147,3 +147,12 @@
   background: var(--accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
 }
+
+.btn-theme-toggle .icon {
+  margin: 0;
+}
+
+.btn-theme-toggle.active {
+  color: var(--accent);
+  opacity: 1;
+}
